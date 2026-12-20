@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLSI Twin — silicon to chip</title>
+<meta name="claude:search" content="An interactive VLSI digital twin that takes learners from semiconductor physics through the MOSFET, CMOS circuits, layout and interconnect to a step-by-step CMOS fabrication flow, scaling and research topics. Each lab has sliders, live equations, plots and animated cross-sections, with B.Tech, M.Tech and research levels. Similar to a virtual semiconductor device and process lab or a TCAD teaching simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0f1b3d);--ink:light-dark(#0b1630,#e6ebf5);--mute:light-dark(#56627e,#9fabc6);--line:light-dark(#d6dce9,#24335f);--band:#0b1f4b;--acc:#e0115f;--c2:light-dark(#1d6fd8,#5aa2ff);--c3:light-dark(#0f9470,#3fd1a3);--c4:light-dark(#7b4ae2,#b294ff);--c5:light-dark(#c46a00,#ffb054);--soft:light-dark(#f4f6fb,#0b1532)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-l="1">
+
+<style>
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:12px}
+header h1{font-size:clamp(24px,3vw,34px);margin:0}
+header h1 span{color:#ff5c93}
+header p{margin:2px 0 0;color:#c8d3ee;font-size:14px}
+.lv{display:flex;background:#ffffff1a;border-radius:999px;padding:4px}
+.lv button{border:0;background:none;color:#dfe6f7;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;font-weight:600;font-size:14px}
+.lv button[aria-pressed=true]{background:#fff;color:var(--band)}
+nav{background:var(--band);position:sticky;top:0;z-index:5;border-top:1px solid #ffffff22}
+nav .scroll{display:flex;gap:2px;max-width:1240px;margin:0 auto;padding:0 12px}
+nav a{flex:none;color:#c8d3ee;text-decoration:none;padding:12px 12px;font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:#fff;border-color:var(--acc)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<header><div class="wrap">
+ <div><h1>VLSI Twin <span>·</span> silicon to chip</h1><p>Physics → device → circuit → layout → fabrication → research, all in one interactive lab</p></div>
+ <div class="lv" role="group" aria-label="Learning level">
+  <button data-lvl="1" aria-pressed="true">B.Tech</button><button data-lvl="2" aria-pressed="false">M.Tech</button><button data-lvl="3" aria-pressed="false">Research</button>
+ </div>
+</div></header>
+<nav aria-label="Labs"><div class="scroll" id="tabs"></div></nav>
+
+<style>
+main{padding:22px 0 48px}
+section.v{display:none}section.v.on{display:block}
+.intro{color:var(--mute);max-width:820px;margin:0 0 18px}
+.lab{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ctl label{display:block;font-size:13px;font-weight:600;margin:10px 0 2px;color:var(--mute)}
+.ctl label b{float:right;color:var(--ink);font-family:"Red Hat Mono",monospace;font-weight:500}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.ctl select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:16px}
+.ro{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:14px}
+.ro div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.ro small{display:block;color:var(--mute);font-size:12.5px}
+.ro b{font:500 17px "Red Hat Mono",monospace}
+.ro .hi{background:var(--acc);color:#fff}.ro .hi small{color:#ffe1ec}
+.eq{background:var(--soft);border-left:3px solid var(--c2);padding:10px 12px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15px;overflow-x:auto}
+.eq p{margin:4px 0}
+.eq var{font-style:italic}
+.vis{display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+canvas{display:block;width:100%;aspect-ratio:16/10;background:var(--panel);border-radius:10px}
+canvas.wide{aspect-ratio:21/9}canvas.sq{aspect-ratio:1}
+.cap{font-size:13.5px;color:var(--mute);margin:6px 2px 0}
+.btn{border:1px solid var(--line);background:var(--soft);padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:600;min-height:44px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.why{margin-top:12px;font-size:14.5px}
+.why strong{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--mute)}
+.qz{margin-top:18px}.qz details{border-top:1px solid var(--line);padding:8px 0}.qz summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+body[data-l="1"] [data-lv="2"],body[data-l="1"] [data-lv="3"],body[data-l="2"] [data-lv="3"]{display:none!important}
+.lvn{font-size:12px;font-weight:600;color:var(--c4);margin-left:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<main class="wrap">
+
+<!-- OVERVIEW -->
+<section class="v" id="v-overview">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:22px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;display:block}
+.hero p{font-size:17px}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:8px 0 26px}
+.path a{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.path a:hover{border-color:var(--acc)}
+.path b{display:block;font-family:"Red Hat Display";font-size:17px}
+.path small{color:var(--mute)}
+.lvl3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:26px}
+.lvl3 div{border-top:4px solid var(--c2);background:var(--panel);border-radius:0 0 12px 12px;padding:12px 14px}
+.lvl3 div:nth-child(2){border-color:var(--c4)}.lvl3 div:nth-child(3){border-color:var(--acc)}
+.po td.s3{background:var(--acc);color:#fff;text-align:center}.po td.s2{background:color-mix(in srgb,var(--acc) 45%,transparent);text-align:center}.po td.s1{background:color-mix(in srgb,var(--acc) 15%,transparent);text-align:center}.po td.s0{text-align:center;color:var(--mute)}
+</style>
+<div class="hero">
+ <svg viewBox="0 0 640 380" role="img" aria-label="Zoom from a wafer to a die, to a CMOS inverter layout, to a transistor cross-section">
+  <defs><clipPath id="wc"><circle cx="105" cy="120" r="88"/></clipPath></defs>
+  <rect x="0" y="0" width="640" height="380" rx="16" fill="#0b1f4b"/>
+  <circle cx="105" cy="120" r="88" fill="#3a4f86"/>
+  <g clip-path="url(#wc)" stroke="#0b1f4b" stroke-width="1.5">
+   <g id="dies"></g>
+  </g>
+  <path d="M105 32 v-6" stroke="#fff" stroke-width="3"/>
+  <rect x="140" y="98" width="20" height="18" fill="none" stroke="#ff5c93" stroke-width="2.5"/>
+  <path d="M160 100 L250 60 M160 116 L250 200" stroke="#ff5c93" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="250" y="60" width="140" height="140" rx="4" fill="#20356e" stroke="#ff5c93" stroke-width="2"/>
+  <g fill="#5aa2ff" opacity=".8"><rect x="262" y="72" width="54" height="40"/><rect x="322" y="72" width="56" height="22"/><rect x="262" y="120" width="30" height="66"/><rect x="298" y="120" width="80" height="30"/><rect x="298" y="156" width="80" height="30"/></g>
+  <g fill="#3fd1a3" opacity=".85"><rect x="322" y="100" width="56" height="12"/></g>
+  <rect x="330" y="160" width="22" height="20" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M352 160 L430 60 M352 180 L430 200" stroke="#fff" stroke-width="1" stroke-dasharray="4 3"/>
+  <g transform="translate(430 60)">
+   <rect width="190" height="140" rx="4" fill="#132654" stroke="#fff" stroke-width="1.5"/>
+   <rect x="14" y="70" width="162" height="58" fill="#3a4f86"/><rect x="100" y="70" width="76" height="58" fill="#2a6d5f" opacity=".7"/>
+   <rect x="20" y="22" width="150" height="8" fill="#5aa2ff"/>
+   <rect x="38" y="30" width="6" height="40" fill="#9aa6c2"/><rect x="144" y="30" width="6" height="40" fill="#9aa6c2"/><rect x="90" y="30" width="6" height="40" fill="#9aa6c2"/>
+   <rect x="50" y="56" width="26" height="12" fill="#e0115f"/><rect x="118" y="56" width="26" height="12" fill="#e0115f"/>
+   <rect x="22" y="70" width="26" height="10" fill="#5aa2ff" opacity=".9"/><rect x="78" y="70" width="22" height="10" fill="#5aa2ff" opacity=".9"/>
+   <rect x="106" y="70" width="12" height="10" fill="#3fd1a3"/><rect x="144" y="70" width="26" height="10" fill="#3fd1a3"/>
+   <text x="95" y="122" fill="#fff" font-size="11" text-anchor="middle" font-family="Red Hat Text,sans-serif">p-sub      |      n-well</text>
+  </g>
+  <g font-family="Red Hat Display,sans-serif" font-size="15" font-weight="700" fill="#fff">
+   <text x="105" y="240" text-anchor="middle">Wafer</text><text x="320" y="225" text-anchor="middle">Die</text><text x="525" y="225" text-anchor="middle">CMOS cross-section</text>
+  </g>
+  <g font-family="Red Hat Text,sans-serif" font-size="12.5" fill="#c8d3ee">
+   <text x="105" y="258" text-anchor="middle">300 mm, ~600 dies</text><text x="320" y="243" text-anchor="middle">billions of transistors</text><text x="525" y="243" text-anchor="middle">nMOS + pMOS = inverter</text>
+  </g>
+  <g transform="translate(24 282)" font-family="Red Hat Text,sans-serif" font-size="12.5">
+   <rect width="592" height="76" rx="10" fill="#ffffff12"/>
+   <g id="flow"></g>
+  </g>
+ </svg>
+ <div>
+  <h2>Build a chip in your browser — from band diagram to bonded die</h2>
+  <p>Each lab is a live model: change a doping, an oxide thickness or a lithography wavelength and watch the equations, plots and cross-sections respond. Switch the level at the top to reveal deeper physics, design and open research questions.</p>
+  <div class="row"><a class="btn pri" href="#foundations" style="text-decoration:none">Start with silicon</a><a class="btn" href="#fab" style="text-decoration:none">Jump to the fab</a></div>
+ </div>
+</div>
+<h3>The learning path</h3>
+<div class="path" id="pathCards"></div>
+<h3>Three levels, one twin</h3>
+<div class="lvl3">
+ <div><b>B.Tech — understand</b><br><small>Carriers, junctions, the MOSFET square law, the CMOS inverter, λ-rules, the 16-step CMOS flow. Equations shown with their meaning.</small></div>
+ <div><b>M.Tech — design</b><br><small>Body effect, velocity saturation, noise margins, logical effort, repeater insertion, implant and diffusion profiles, sheet resistance, yield models.</small></div>
+ <div><b>Research — explore</b><br><small>DIBL and scale length, near-threshold energy minimum, interconnect size effects, high-k EOT, contact resistivity, Pelgrom mismatch Monte Carlo, GAA and beyond.</small></div>
+</div>
+<div class="card">
+ <h3>NBA mapping — PO1 to PO11 (Tier-I, 2025 SAR)</h3>
+ <p class="cap" style="margin-bottom:10px">3 = strong, 2 = medium, 1 = low. This is an indicative mapping; align it to your course outcomes before you use it as evidence.</p>
+ <div class="scroll"><table class="po" id="poT"></table></div>
+</div>
+</section>
+
+<!-- FOUNDATIONS -->
+<section class="v" id="v-foundations">
+<h2>Silicon: bands, carriers and doping</h2>
+<p class="intro">A semiconductor conducts because a few electrons are thermally lifted across the band gap. Doping shifts the balance by many orders of magnitude, and the Fermi level tells you which side wins.</p>
+<div class="lab">
+ <div class="card ctl" id="c-fd"></div>
+ <div class="vis">
+  <div class="g2"><div><canvas id="fdBand"></canvas><p class="cap">Band diagram: E<sub>c</sub>, E<sub>v</sub>, intrinsic level E<sub>i</sub> and Fermi level E<sub>F</sub>. Dots show relative carrier populations (log scale).</p></div>
+  <div><canvas id="fdNi"></canvas><p class="cap">Intrinsic concentration n<sub>i</sub> versus 1000/T for Si, Ge and GaAs. The dot is your setting.</p></div></div>
+  <div class="card"><div class="eq">
+   <p><var>n</var><sub>i</sub> = √(<var>N</var><sub>c</sub><var>N</var><sub>v</sub>) · exp(−<var>E</var><sub>g</sub>/2<var>kT</var>) &nbsp;&nbsp; <var>E</var><sub>g</sub>(<var>T</var>) = <var>E</var><sub>g0</sub> − α<var>T</var>²/(<var>T</var>+β)</p>
+   <p><var>n</var> = <var>N</var>/2 + √((<var>N</var>/2)² + <var>n</var><sub>i</sub>²), &nbsp; <var>p</var> = <var>n</var><sub>i</sub>²/<var>n</var> &nbsp;&nbsp; (mass action <var>np</var> = <var>n</var><sub>i</sub>²)</p>
+   <p><var>E</var><sub>F</sub> − <var>E</var><sub>i</sub> = <var>kT</var> ln(<var>n</var>/<var>n</var><sub>i</sub>) &nbsp;&nbsp; ρ = 1 / <var>q</var>(<var>n</var>μ<sub>n</sub> + <var>p</var>μ<sub>p</sub>)</p>
+   <p data-lv="2">μ(<var>N</var>,<var>T</var>) = μ<sub>min</sub> + (μ<sub>max</sub>(<var>T</var>/300)<sup>−2.3</sup> − μ<sub>min</sub>) / (1 + (<var>N</var>/<var>N</var><sub>ref</sub>)<sup>α</sup>) &nbsp;<span class="tag">Caughey–Thomas</span></p>
+  </div>
+  <div class="ro" id="r-fd"></div>
+  <p class="why" id="w-fd"></p>
+  <div class="row"><button class="btn" data-rec="fd">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Why does doubling the doping not double the resistivity drop?</summary><p>Conductivity is q·n·μ, and μ itself falls with doping through ionised-impurity scattering, so the gain from extra carriers is partly cancelled.</p></details>
+<details><summary>At what temperature does lightly doped Si stop behaving as extrinsic?</summary><p>When n<sub>i</sub> approaches the doping. Raise T with N<sub>d</sub> = 10<sup>15</sup> cm<sup>−3</sup>: around 550–600 K n<sub>i</sub> catches up and E<sub>F</sub> drifts back to E<sub>i</sub>.</p></details>
+</div>
+</section>
+
+<!-- JUNCTION -->
+<section class="v" id="v-junction">
+<h2>The pn junction — the building block of every device</h2>
+<p class="intro">Where p meets n, carriers diffuse and leave behind fixed ions. Their field builds a barrier, V<sub>bi</sub>. Bias lowers or raises it, and current changes exponentially.</p>
+<div class="lab">
+ <div class="card ctl" id="c-pn"></div>
+ <div class="vis">
+  <div class="g2">
+   <div><canvas id="pnRho"></canvas><p class="cap">Space charge ρ(x): −qN<sub>a</sub> on the p side, +qN<sub>d</sub> on the n side.</p></div>
+   <div><canvas id="pnE"></canvas><p class="cap">Electric field, peak at the metallurgical junction.</p></div>
+   <div><canvas id="pnB"></canvas><p class="cap">Energy bands bend by q(V<sub>bi</sub> − V).</p></div>
+   <div><canvas id="pnIV"></canvas><p class="cap">I–V on a log scale: ideal diffusion current plus generation–recombination.</p></div>
+  </div>
+  <div class="card"><div class="eq">
+   <p><var>V</var><sub>bi</sub> = (<var>kT</var>/<var>q</var>) ln(<var>N</var><sub>a</sub><var>N</var><sub>d</sub>/<var>n</var><sub>i</sub>²) &nbsp;&nbsp; <var>W</var> = √[2ε<sub>s</sub>(<var>V</var><sub>bi</sub>−<var>V</var>)/<var>q</var> · (1/<var>N</var><sub>a</sub> + 1/<var>N</var><sub>d</sub>)]</p>
+   <p><var>E</var><sub>max</sub> = <var>qN</var><sub>d</sub><var>x</var><sub>n</sub>/ε<sub>s</sub> &nbsp;&nbsp; <var>I</var> = <var>I</var><sub>s</sub>(e<sup><var>V</var>/<var>V</var><sub>T</sub></sup> − 1), &nbsp; <var>I</var><sub>s</sub> = <var>qAn</var><sub>i</sub>²(<var>D</var><sub>n</sub>/<var>L</var><sub>n</sub><var>N</var><sub>a</sub> + <var>D</var><sub>p</sub>/<var>L</var><sub>p</sub><var>N</var><sub>d</sub>)</p>
+   <p data-lv="2"><var>C</var><sub>j</sub> = ε<sub>s</sub><var>A</var>/<var>W</var> &nbsp;&nbsp; 1/<var>C</var><sub>j</sub>² is linear in <var>V</var>; its slope gives the doping (C–V profiling) &nbsp;&nbsp; <var>I</var><sub>gr</sub> = <var>qAn</var><sub>i</sub><var>W</var>/2τ</p>
+   <p data-lv="3"><var>V</var><sub>BR</sub> ≈ ε<sub>s</sub><var>E</var><sub>crit</sub>²/(2<var>qN</var><sub>B</sub>), with <var>N</var><sub>B</sub> the lighter side</p>
+  </div>
+  <div class="ro" id="r-pn"></div>
+  <div data-lv="2" style="margin-top:12px"><canvas id="pnCV" class="wide"></canvas><p class="cap">1/C<sub>j</sub>² versus V. The intercept gives V<sub>bi</sub>, the slope gives N<sub>eff</sub>.</p></div>
+  <p class="why" id="w-pn"></p>
+  <div class="row"><button class="btn" data-rec="pn">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Which side holds most of the depletion width in a p⁺n junction?</summary><p>The lightly doped n side: charge neutrality N<sub>a</sub>x<sub>p</sub> = N<sub>d</sub>x<sub>n</sub> forces the region to spread where doping is low. Try N<sub>a</sub> = 10<sup>19</sup>, N<sub>d</sub> = 10<sup>15</sup>.</p></details>
+<details><summary>Why does the forward I–V show slope 2V<sub>T</sub> at low bias?</summary><p>Recombination in the depletion region scales as exp(V/2V<sub>T</sub>) and dominates while diffusion current is still tiny.</p></details>
+</div>
+</section>
+
+<!-- MOSFET -->
+<section class="v" id="v-mosfet">
+<h2>The MOSFET — a gate-controlled channel</h2>
+<p class="intro">A gate voltage above threshold inverts the surface and creates an electron channel. Drain voltage pulls current through it until the channel pinches off near the drain.</p>
+<div class="lab">
+ <div class="card ctl" id="c-ms"></div>
+ <div class="vis">
+  <div><canvas id="msX" class="wide"></canvas><p class="cap">Live cross-section: channel thickness follows inversion charge, the depletion edge follows the local channel potential, and electrons move at a speed set by the current.</p></div>
+  <div class="g2">
+   <div><canvas id="msOut"></canvas><p class="cap">Output curves I<sub>D</sub>–V<sub>DS</sub> for five gate voltages. The dot is the operating point; the dashed line is V<sub>DS,sat</sub>.</p></div>
+   <div><canvas id="msTr"></canvas><p class="cap">Transfer curve log I<sub>D</sub>–V<sub>GS</sub>, showing the subthreshold slope and the on/off ratio.</p></div>
+  </div>
+  <div class="card"><div class="eq">
+   <p><var>V</var><sub>th</sub> = <var>V</var><sub>FB</sub> + 2φ<sub>F</sub> + √(2<var>q</var>ε<sub>s</sub><var>N</var><sub>a</sub>·2φ<sub>F</sub>)/<var>C</var><sub>ox</sub> + <var>qD</var><sub>I</sub>/<var>C</var><sub>ox</sub> &nbsp;&nbsp; <var>C</var><sub>ox</sub> = ε<sub>ox</sub>/<var>t</var><sub>ox</sub></p>
+   <p>Linear: <var>I</var><sub>D</sub> = μ<var>C</var><sub>ox</sub>(<var>W</var>/<var>L</var>)[(<var>V</var><sub>GS</sub>−<var>V</var><sub>th</sub>)<var>V</var><sub>DS</sub> − <var>V</var><sub>DS</sub>²/2] &nbsp;&nbsp; Saturation: <var>I</var><sub>D</sub> = ½μ<var>C</var><sub>ox</sub>(<var>W</var>/<var>L</var>)(<var>V</var><sub>GS</sub>−<var>V</var><sub>th</sub>)²(1+λ<var>V</var><sub>DS</sub>)</p>
+   <p>Subthreshold: <var>I</var><sub>D</sub> ∝ exp[(<var>V</var><sub>GS</sub>−<var>V</var><sub>th</sub>)/<var>nV</var><sub>T</sub>], &nbsp; <var>SS</var> = <var>n</var>·<var>V</var><sub>T</sub>·ln10 ≥ 60 mV/dec at 300 K</p>
+   <p data-lv="2">Body effect: <var>V</var><sub>th</sub> = <var>V</var><sub>th0</sub> + γ(√(2φ<sub>F</sub>+<var>V</var><sub>SB</sub>) − √2φ<sub>F</sub>) &nbsp;&nbsp; velocity saturation: <var>I</var><sub>D</sub> → <var>I</var><sub>D</sub>/(1 + <var>V</var><sub>DS</sub>/<var>E</var><sub>c</sub><var>L</var>), &nbsp;<var>E</var><sub>c</sub> = 2<var>v</var><sub>sat</sub>/μ</p>
+   <p data-lv="3">Short channel: Δ<var>V</var><sub>th</sub> ≈ −[2(<var>V</var><sub>bi</sub>−2φ<sub>F</sub>) + <var>V</var><sub>DS</sub>]·e<sup>−<var>L</var>/2<var>l</var><sub>t</sub></sup>, &nbsp; <var>l</var><sub>t</sub> = √(ε<sub>s</sub><var>t</var><sub>ox</sub><var>W</var><sub>dep</sub>/ε<sub>ox</sub>) &nbsp;<span class="tag">scale length</span></p>
+   <p class="cap">One smooth EKV-type expression covers all three regions, so curves stay continuous from subthreshold to saturation.</p>
+  </div>
+  <div class="ro" id="r-ms"></div>
+  <p class="why" id="w-ms"></p>
+  <div class="row"><button class="btn" data-rec="ms">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Why does a thinner oxide raise the on-current?</summary><p>C<sub>ox</sub> rises as 1/t<sub>ox</sub>, so each volt of gate overdrive induces more channel charge. The threshold also moves, so look at both the drive current and V<sub>th</sub>.</p></details>
+<details><summary>Why can't the subthreshold slope beat 60 mV/dec?</summary><p>Carriers spill over the source barrier following Boltzmann statistics. Each decade of current needs kT·ln10/q of barrier change, and the gate only couples a fraction 1/n of its voltage to the surface.</p></details>
+</div>
+</section>
+
+<!-- CMOS -->
+<section class="v" id="v-cmos">
+<h2>The CMOS inverter — logic, speed and power</h2>
+<p class="intro">A pMOS pull-up and an nMOS pull-down share one input. Only one conducts in steady state, so static power is tiny. Speed comes from how fast the on-device charges the load.</p>
+<div class="lab">
+ <div class="card ctl" id="c-cm"></div>
+ <div class="vis">
+  <div class="g2">
+   <div><canvas id="cmVTC"></canvas><p class="cap">Voltage transfer curve with gain. V<sub>M</sub>, V<sub>IL</sub> and V<sub>IH</sub> are marked.</p></div>
+   <div><canvas id="cmTr"></canvas><p class="cap">Transient: input pulse and output, from integrating C<sub>L</sub>·dV/dt = I<sub>p</sub> − I<sub>n</sub>.</p></div>
+  </div>
+  <div data-lv="3"><canvas id="cmE" class="wide"></canvas><p class="cap">Energy per operation versus V<sub>DD</sub> for a logic path. Dynamic energy falls as V<sub>DD</sub>², leakage energy rises as delay grows exponentially below threshold, and their sum has a minimum.</p></div>
+  <div class="card"><div class="eq">
+   <p><var>V</var><sub>M</sub>: <var>I</var><sub>n</sub> = <var>I</var><sub>p</sub> with both saturated &nbsp;&nbsp; <var>NM</var><sub>L</sub> = <var>V</var><sub>IL</sub> − <var>V</var><sub>OL</sub>, &nbsp; <var>NM</var><sub>H</sub> = <var>V</var><sub>OH</sub> − <var>V</var><sub>IH</sub> (points where gain = −1)</p>
+   <p><var>t</var><sub>p</sub> ≈ 0.69·<var>R</var><sub>eq</sub><var>C</var><sub>L</sub>, &nbsp; <var>R</var><sub>eq</sub> ≈ ¾·<var>V</var><sub>DD</sub>/<var>I</var><sub>Dsat</sub> &nbsp;&nbsp; <var>P</var><sub>dyn</sub> = α<var>C</var><sub>L</sub><var>V</var><sub>DD</sub>²<var>f</var> &nbsp;&nbsp; <var>P</var><sub>leak</sub> = <var>V</var><sub>DD</sub><var>I</var><sub>off</sub></p>
+   <p data-lv="3"><var>E</var><sub>op</sub> = α<var>C</var><sub>L</sub><var>V</var><sub>DD</sub>²·<var>N</var> + <var>V</var><sub>DD</sub><var>I</var><sub>off</sub>·<var>N</var>·(<var>N</var><var>t</var><sub>p</sub>) &nbsp;<span class="tag">minimum-energy point</span></p>
+  </div>
+  <div class="ro" id="r-cm"></div>
+  <p class="why" id="w-cm"></p>
+  <div class="row"><button class="btn" data-rec="cm">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Why make the pMOS about 2–3× wider than the nMOS?</summary><p>Hole mobility is roughly 2.5× lower. Widening the pMOS balances drive strength, centres V<sub>M</sub> near V<sub>DD</sub>/2 and equalises t<sub>pHL</sub> and t<sub>pLH</sub>.</p></details>
+<details><summary>What happens to delay when V<sub>DD</sub> drops below V<sub>th</sub>?</summary><p>The on-current becomes subthreshold current, which is exponential in V<sub>DD</sub>, so delay grows by decades. The gate still switches correctly, just slowly.</p></details>
+</div>
+</section>
+
+<!-- LAYOUT -->
+<section class="v" id="v-layout">
+<h2>From logic to layout</h2>
+<p class="intro">Each gate is a pull-up and pull-down network drawn in layers: well, active, poly, contact and metal. λ-based rules keep the layout manufacturable at any node.</p>
+<div class="lab">
+ <div class="card ctl"><div id="c-ly"></div>
+  <h3 style="margin-top:16px">Inputs</h3><div class="row" id="lyIn"></div>
+  <h3 style="margin-top:16px">Layers</h3><div class="row" id="lyLayers"></div>
+ </div>
+ <div class="vis">
+  <div class="g2">
+   <div class="card"><h3>Transistor schematic</h3><svg id="lySch" viewBox="0 0 260 300" style="width:100%;max-height:340px"></svg><div id="lyTT"></div></div>
+   <div class="card"><h3>Stick layout (λ grid)</h3><svg id="lyLay" viewBox="0 0 24 42" style="width:100%;max-height:420px;background:var(--soft);border-radius:8px"></svg><div class="ro" id="r-ly"></div></div>
+  </div>
+  <div class="card"><h3>λ design rules (MOSIS-style)</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Min width</th><th>Min spacing</th><th>Other</th></tr></thead><tbody>
+    <tr><td>Poly</td><td>2λ</td><td>2λ</td><td>Gate overlap of active 2λ; poly-to-active 1λ</td></tr>
+    <tr><td>Active</td><td>3λ</td><td>3λ</td><td>Source/drain beyond gate 3λ</td></tr>
+    <tr><td>Contact</td><td>2λ × 2λ</td><td>2λ</td><td>Surround by active/poly 1λ, by metal 1λ</td></tr>
+    <tr><td>Metal 1</td><td>3λ</td><td>3λ</td><td>—</td></tr>
+    <tr><td>n-well</td><td>10λ</td><td>6λ</td><td>Well surround of p-active 5λ</td></tr>
+   </tbody></table></div>
+  </div>
+  <div class="card" data-lv="2"><h3>Logical effort — size a path for minimum delay</h3>
+   <div class="g2" style="align-items:start"><div class="ctl" id="c-le"></div><div><div class="ro" id="r-le"></div><div id="leBars" style="margin-top:12px"></div></div></div>
+   <div class="eq"><p><var>d</var> = <var>gh</var> + <var>p</var> &nbsp;&nbsp; <var>F</var> = <var>GBH</var> &nbsp;&nbsp; <var>f̂</var> = <var>F</var><sup>1/<var>N</var></sup> &nbsp;&nbsp; <var>D</var> = <var>N</var><var>F</var><sup>1/<var>N</var></sup> + <var>P</var> &nbsp;&nbsp; best <var>N</var> ≈ log<sub>4</sub><var>F</var></p></div>
+  </div>
+  <div class="row"><button class="btn" data-rec="ly">Record to notebook</button></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Why is NAND preferred over NOR in CMOS?</summary><p>NAND places the slow pMOS devices in parallel and the fast nMOS in series. Its logical effort (4/3) is lower than NOR's (5/3), so it is smaller and faster for the same function.</p></details>
+<details><summary>What does λ buy a designer?</summary><p>Rules are written as multiples of λ (half the minimum feature), so a layout can be scaled to a new process by changing one number. That was the Mead–Conway idea; advanced nodes use absolute rules.</p></details>
+</div>
+</section>
+
+<!-- INTERCONNECT -->
+<section class="v" id="v-interconnect">
+<h2>Interconnect — where the delay really goes</h2>
+<p class="intro">A wire is a distributed RC line. Its delay grows with the square of its length, so long wires are cut into segments with repeaters, which makes delay linear in length again.</p>
+<div class="lab">
+ <div class="card ctl" id="c-ic"></div>
+ <div class="vis">
+  <div><canvas id="icW" class="wide"></canvas><p class="cap">Pulse travelling down the wire, solved as a 24-segment RC ladder. The bar shows the voltage along the wire at the current moment; the curves show the near end, middle and far end.</p></div>
+  <div class="g2">
+   <div><canvas id="icD"></canvas><p class="cap">Delay versus length: unbuffered wire (quadratic) and with optimal repeaters (linear).</p></div>
+   <div class="card"><div class="eq">
+    <p><var>R</var><sub>w</sub> = ρ<var>L</var>/(<var>Wt</var>) &nbsp;&nbsp; <var>C</var>/<var>L</var> = ε[1.15<var>W</var>/<var>H</var> + 2.80(<var>t</var>/<var>H</var>)<sup>0.222</sup>] + 2<var>C</var><sub>c</sub> &nbsp;<span class="tag">Sakurai</span></p>
+    <p>Elmore: <var>t</var><sub>50</sub> ≈ 0.69<var>R</var><sub>d</sub>(<var>C</var><sub>w</sub>+<var>C</var><sub>L</sub>) + 0.38<var>R</var><sub>w</sub><var>C</var><sub>w</sub> + 0.69<var>R</var><sub>w</sub><var>C</var><sub>L</sub></p>
+    <p data-lv="2">Optimal repeaters: <var>k</var> = √(0.38<var>R</var><sub>w</sub><var>C</var><sub>w</sub>/0.69<var>R</var><sub>0</sub><var>C</var><sub>0</sub>), &nbsp; <var>h</var> = √(<var>R</var><sub>0</sub><var>C</var><sub>w</sub>/<var>R</var><sub>w</sub><var>C</var><sub>0</sub>)</p>
+    <p data-lv="3">Size effect: ρ<sub>eff</sub> = ρ<sub>0</sub>[1 + ⅜(λ<sub>e</sub>/<var>t</var>)(1−<var>p</var>) + 1.5(λ<sub>e</sub>/<var>W</var>)·<var>R</var>/(1−<var>R</var>)], λ<sub>e</sub>(Cu) = 39 nm</p>
+   </div></div>
+  </div>
+  <div class="card"><div class="ro" id="r-ic"></div><p class="why" id="w-ic"></p>
+  <div class="row"><button class="btn" id="icPlay">Replay pulse</button><button class="btn" data-rec="ic">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Why did copper and low-k dielectrics replace aluminium and SiO₂?</summary><p>Delay scales with ρ·ε. Copper cuts ρ by about 35%, and low-k cuts ε by 25–40%, together roughly halving the RC delay of the same wire.</p></details>
+<details><summary>Why doesn't shrinking a wire make it faster?</summary><p>Its resistance per length grows as 1/(W·t) while capacitance per length barely changes. A wire that keeps its length gets slower; only shorter local wires gain.</p></details>
+</div>
+</section>
+
+<!-- FAB -->
+<section class="v" id="v-fab">
+<style>
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.steps button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13.5px;font-weight:600;min-height:40px}
+.steps button.done{border-color:var(--c3)}
+.steps button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:#fff}
+.fabtop{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.fabtop{grid-template-columns:minmax(0,1fr)}}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+.meta dt{color:var(--mute)}.meta dd{margin:0}
+</style>
+<h2>Fabrication — a CMOS inverter in 16 steps</h2>
+<p class="intro">Follow a twin-well, shallow-trench-isolated CMOS process from bare wafer to packaged die. Every step has its governing equation and a live calculator. The cross-section builds up as you go and ends as a wired inverter.</p>
+<div class="steps" id="fabSteps" role="tablist" aria-label="Process steps"></div>
+<div class="fabtop">
+ <div><canvas id="fabX" class="wide"></canvas>
+  <div class="row" style="margin-top:8px"><button class="btn" id="fbPrev">◀ Previous</button><button class="btn pri" id="fbNext">Next step ▶</button><button class="btn" id="fbAll">Show finished chip</button></div>
+ </div>
+ <div class="card"><span class="tag" id="fbNum"></span><h3 id="fbT" style="margin-top:6px"></h3><p id="fbD" style="margin:0"></p>
+  <dl class="meta" id="fbMeta"></dl>
+ </div>
+</div>
+<div class="lab" style="margin-top:16px">
+ <div class="card ctl" id="c-fb"></div>
+ <div class="vis"><div><canvas id="fbPlot" class="wide"></canvas><p class="cap" id="fbCap"></p></div>
+  <div class="card"><div class="eq" id="fbEq"></div><div class="ro" id="r-fb"></div><p class="why" id="w-fb"></p>
+  <div class="row"><button class="btn" data-rec="fb">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="qz"><h3>Check yourself</h3>
+<details><summary>Why is dry oxidation used for gate oxide and wet for field oxide?</summary><p>Dry O₂ grows slowly but gives a dense, low-defect oxide with a good Si/SiO₂ interface — ideal for a few nanometres of gate oxide. Wet (H₂O) grows about 10× faster, which suits thick isolation layers.</p></details>
+<details><summary>Why do source and drain come after the gate?</summary><p>The patterned poly gate masks the implant, so the source and drain line up with the gate edges automatically. This self-aligned gate removes overlay error and cuts parasitic overlap capacitance.</p></details>
+</div>
+</section>
+
+<!-- SCALING -->
+<section class="v" id="v-scaling">
+<h2>Scaling — from 10 µm to nanosheets</h2>
+<p class="intro">Fifty years of shrinking followed Dennard's rules until voltage stopped scaling. Since then gains come from new device geometries that wrap the gate around the channel.</p>
+<div class="g2" style="margin-bottom:16px">
+ <div class="card"><h3>Dennard versus constant-voltage scaling</h3><div class="ctl" id="c-dn"></div><div class="scroll"><table id="dnT" class="stack"></table></div></div>
+ <div class="card"><h3>Process node timeline</h3><div id="nodeBars"></div><p class="cap">Node names below about 28 nm are marketing labels, not a physical gate length.</p></div>
+</div>
+<div class="lab">
+ <div class="card ctl" id="c-ar"></div>
+ <div class="vis">
+  <div class="card"><svg id="arSvg" viewBox="0 0 800 190" style="width:100%"></svg></div>
+  <div><canvas id="arSS"></canvas><p class="cap">Subthreshold slope versus gate length for four architectures, from the scale-length model. Each extra gate side shortens λ, so the device holds near-ideal SS at shorter L.</p></div>
+  <div class="card"><div class="eq"><p>λ = √(ε<sub>si</sub><var>t</var><sub>si</sub><var>t</var><sub>ox</sub> / <var>N</var>ε<sub>ox</sub>), &nbsp; <var>N</var> = 1 planar, 2 double-gate, 3 FinFET, 4 GAA</p><p><var>SS</var> ≈ 60 mV/dec / (1 − 2e<sup>−<var>L</var>/2λ</sup>), &nbsp; DIBL ∝ e<sup>−<var>L</var>/2λ</sup> &nbsp;<span class="tag">qualitative trend model</span></p></div>
+  <div class="ro" id="r-ar"></div><div class="row" style="margin-top:10px"><button class="btn" data-rec="ar">Record to notebook</button></div></div>
+ </div>
+</div>
+</section>
+
+<!-- RESEARCH -->
+<section class="v" id="v-research">
+<h2>Research lab — variability, corners and open problems</h2>
+<p class="intro">At nanometre scale, no two transistors are identical. Random dopant fluctuation, line-edge roughness and metal-grain effects spread V<sub>th</sub>, and large memories must survive the tails of that spread.</p>
+<div class="lab">
+ <div class="card ctl" id="c-mc"></div>
+ <div class="vis">
+  <div><canvas id="mcH"></canvas><p class="cap">Monte Carlo histogram of ΔV<sub>th</sub>. The red lines are the allowed margin; devices outside them fail.</p></div>
+  <div class="card"><div class="eq"><p>σ<sub>ΔVth</sub> = <var>A</var><sub>Vt</sub>/√(<var>WL</var>) &nbsp;<span class="tag">Pelgrom</span> &nbsp;&nbsp; <var>P</var><sub>cell</sub> = erf(<var>m</var>/σ√2) &nbsp;&nbsp; <var>Y</var><sub>array</sub> = <var>P</var><sub>cell</sub><sup><var>M</var></sup></p></div>
+  <div class="ro" id="r-mc"></div><p class="why" id="w-mc"></p>
+  <div class="row"><button class="btn" id="mcRun">Run again</button><button class="btn" data-rec="mc">Record to notebook</button></div></div>
+ </div>
+</div>
+<div class="g2" style="margin-top:16px">
+ <div class="card"><h3>Process corners — inverter delay</h3><div class="ctl" id="c-co"></div><div id="coBars" style="margin-top:12px"></div><p class="cap">FS = fast nMOS, slow pMOS. Corners shift V<sub>th</sub> by ±ΔV<sub>t</sub> and mobility by ±Δμ.</p></div>
+ <div class="card"><h3>Project ideas by level</h3><div id="proj"></div></div>
+</div>
+</section>
+
+<!-- NOTEBOOK -->
+<section class="v" id="v-notebook">
+<h2>Lab notebook</h2>
+<p class="intro">Every “Record to notebook” press saves the inputs and results of that lab here, in this browser only. Copy the table as CSV into a spreadsheet for your report.</p>
+<div class="row" style="margin-bottom:12px"><button class="btn pri" id="nbCopy">Copy as CSV</button><button class="btn" id="nbClear">Clear notebook</button><span id="nbMsg" class="cap"></span></div>
+<div class="card scroll"><table id="nbT"></table></div>
+</section>
+
+</main>
+
+<style>footer{background:var(--band);color:#c8d3ee;font-size:13.5px}footer .wrap{padding:18px}</style>
+<footer><div class="wrap">VLSI Twin — models are compact textbook forms (Sze, Rabaey, Weste–Harris, Plummer, Jaeger) tuned for teaching. Treat the numbers as close estimates, not foundry data.</div></footer>
+
+<script src="models.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
